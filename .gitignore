@@ -1,0 +1,71 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Python environments, caches and bytecode
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Build and packaging artifacts
+build/
+dist/
+*.egg-info/
+
+# Local uploads, databases and logs
+uploads/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs/
+!logs/.gitkeep
+
+# --- Sensitive data: KHÔNG commit ---
+# Local source documents and ground truth (private-input is used for holdout checks)
+/private-input/
+Tài_liệu/
+Tài_liệu.zip
+
+# FUNSD dataset (ảnh + annotations)
+datasets/training_data/
+datasets/testing_data/
+# Giữ lại thư mục datasets với README nhưng bỏ nội dung thật
+!datasets/README.md
+
+# --- Docs và config: COMMIT ---
+# Không ignore docs/ và AGENTS.md — đây là tài liệu cốt lõi cần version control
+# docs/ được commit (requirements, designs, decisions)
+# AGENTS.md được commit
+
+# Editors and operating system
+.DS_Store
+.idea/
+.vscode/
+*.zip
+
+# Handoff packages saved locally on request (optional; the page also offers a normal download)
+exports/
+
+# Removed input collections: keep local copies out of future commits
+/docs/input/
+/PDF-GroundTruth/
+
+# Local coding-agent instructions and execution notes
+/AGENTS.md
+/CLAUDE.md
+/handoff.md
+/worklog.md
+/docs/superpowers/
+/howtorun.txt

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="268.8" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">From source PDF to reviewed defect records</title>
+  <desc id="desc">Upload a PDF, extract and validate its content, obtain human approval, then view confirmed records in reports and Excel.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d292b"/>
+      <stop offset="1" stop-color="#183c3c"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1l4 3-4 3" fill="none" stroke="#93b9b4" stroke-width="1.5"/></marker>
+  </defs>
+  <rect width="1200" height="420" rx="24" fill="url(#background)"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="44" y="49" fill="#8ee1ca" font-size="13" font-weight="700" letter-spacing="2">DOCUMENT TO DECISION</text>
+    <text x="44" y="89" fill="#ffffff" font-size="30" font-weight="700">Extract with AI. Confirm with people.</text>
+    <text x="44" y="118" fill="#b8d0cc" font-size="16">Every reported defect starts with a source document and a review.</text>
+
+    <g fill="#f5f8f6">
+      <rect x="44" y="153" width="258" height="168" rx="14"/>
+      <rect x="328" y="153" width="258" height="168" rx="14"/>
+      <rect x="612" y="153" width="258" height="168" rx="14"/>
+      <rect x="896" y="153" width="260" height="168" rx="14"/>
+    </g>
+    <g stroke="#93b9b4" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M307 237h15"/><path d="M591 237h15"/><path d="M875 237h15"/>
+    </g>
+    <g font-size="13" font-weight="700" fill="#54756f">
+      <text x="66" y="183">01 / INPUT</text><text x="350" y="183">02 / PROCESS</text>
+      <text x="634" y="183">03 / REVIEW</text><text x="918" y="183">04 / OUTPUT</text>
+    </g>
+    <g stroke="#176951" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M69 202h21l9 9v26H69zM90 202v10h9M76 221h15M76 229h11"/>
+      <path d="M354 207h29v28h-29zM360 201v7m9-7v7m9-7v7M360 216h17M360 224h10M387 224l5 5 9-12"/>
+      <circle cx="647" cy="211" r="8"/><path d="M634 236v-5c0-12 26-12 26 0v5M670 217l6 6 12-14"/>
+      <path d="M920 203h31v33h-31zM927 211h17M927 220h17M927 229h8M963 236v-10m7 10v-18m7 18v-26"/>
+    </g>
+    <g font-size="21" font-weight="700" fill="#173d36">
+      <text x="66" y="267">Upload PDF</text><text x="350" y="267">Extract &amp; validate</text>
+      <text x="634" y="267">Human approval</text><text x="918" y="267">Report &amp; export</text>
+    </g>
+    <g font-size="14" fill="#52675f">
+      <text x="66" y="294">Digital, scanned or mixed</text><text x="350" y="294">OCR, structured fields, checks</text>
+      <text x="634" y="294">Source comparison and edits</text><text x="918" y="294">Dashboard and Excel</text>
+    </g>
+    <g font-size="13" font-weight="700" fill="#c9e8df">
+      <rect x="44" y="349" width="89" height="29" rx="14.5" fill="#254e48"/><text x="63" y="369">Python</text>
+      <rect x="143" y="349" width="104" height="29" rx="14.5" fill="#254e48"/><text x="162" y="369">Streamlit</text>
+      <rect x="257" y="349" width="124" height="29" rx="14.5" fill="#254e48"/><text x="276" y="369">PostgreSQL</text>
+      <rect x="391" y="349" width="116" height="29" rx="14.5" fill="#254e48"/><text x="410" y="369">OpenRouter</text>
+      <rect x="517" y="349" width="90" height="29" rx="14.5" fill="#254e48"/><text x="536" y="369">Gemini</text>
+    </g>
+    <text x="1156" y="369" text-anchor="end" fill="#a8c7bd" font-size="13">Only confirmed records enter reports</text>
+  </g>
+</svg>

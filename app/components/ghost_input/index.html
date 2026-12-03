@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ô nhập có gợi ý</title>
+<style>
+  :root {
+    --text: #152435; --bg: #ffffff; --muted: #5b6b7b; --border: rgba(49, 51, 63, .22);
+    --focus: #008455; --ghost: #9aa7b4;
+  }
+  :root[data-dark="1"] {
+    --text: #fafafa; --bg: #0e1117; --muted: #a3a8b4; --border: rgba(250, 250, 250, .25);
+    --ghost: #6f7787;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: transparent; color: var(--text);
+    font-family: "Source Sans Pro", "Segoe UI", system-ui, sans-serif; font-size: 16px; }
+  label { display: block; font-size: 14px; line-height: 1.4; margin: 0 0 .25rem; }
+  .box { position: relative; background: var(--bg); border: 1px solid var(--border); border-radius: .5rem; }
+  .box:focus-within { border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
+  .ghost, .field { margin: 0; width: 100%; padding: .5rem .75rem; font: inherit; line-height: 1.5;
+    letter-spacing: normal; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ghost { position: absolute; inset: 0; color: var(--ghost); pointer-events: none; overflow: hidden; }
+  .ghost[hidden] { display: none; }
+  .field { position: relative; display: block; border: 0; outline: 0; resize: none; background: transparent; color: var(--text); }
+  .single .ghost { white-space: nowrap; text-overflow: ellipsis; }
+  [data-kind="proposed"] .ghost { font-style: italic; }
+  [data-kind="status"] .ghost { color: var(--muted); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-kind="extracted">
+<label id="lbl" for="field"></label>
+<div class="box" id="box">
+  <div class="ghost" id="ghost" aria-hidden="true"></div>
+  <textarea class="field" id="field" rows="1" aria-describedby="live"></textarea>
+</div>
+<div class="sr" id="live" role="status" aria-live="polite"></div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var field = $("field"), ghost = $("ghost"), live = $("live"), box = $("box");
+  var suggestion = "", multiline = true, acceptEnabled = true, dismissed = false;
+  var lastValue = "", lastArgValue = null, lastArgKey = null, sent = null;
+
+  function send(type, data) {
+    window.parent.postMessage(Object.assign({ isStreamlitMessage: true, type: type }, data || {}), "*");
+  }
+  var lastHeight = 0;
+  function frameHeight() {
+    // Measure the content wrapper, never the document: the document is as tall as the frame and would feed back.
+    var height = Math.ceil($("root").getBoundingClientRect().height) + 4;
+    if (height !== lastHeight) { lastHeight = height; send("streamlit:setFrameHeight", { height: height }); }
+  }
+  function grow() {
+    if (!multiline) { field.rows = 1; return; }
+    field.style.height = "auto";
+    // A long suggestion (a drafted plan) must stay fully visible behind the empty field, so its own height counts too.
+    var ghostHeight = ghost.hidden ? 0 : ghost.scrollHeight;
+    field.style.height = Math.max(field.scrollHeight, ghostHeight, 76) + "px";
+  }
+  function ghostVisible() { return !!suggestion && !dismissed && field.value === ""; }
+  function paint() {
+    var show = ghostVisible();
+    ghost.hidden = !show;
+    ghost.textContent = show ? suggestion : "";
+    grow();
+    frameHeight();
+  }
+  function commit(action) {
+    var value = field.value;
+    if (action === "typed" && value === lastValue) { return; }
+    lastValue = value;
+    sent = { value: value, action: action, nonce: Date.now() + Math.random() };
+    send("streamlit:setComponentValue", { value: sent, dataType: "json" });
+  }
+  function accept() {
+    if (!ghostVisible() || !acceptEnabled) { return; }
+    field.value = suggestion;
+    live.textContent = "Đã nhận gợi ý. Giá trị chưa được lưu cho đến khi bạn duyệt.";
+    paint();
+    commit("accepted");
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
+  }
+  function dismiss() {
+    if (!ghostVisible()) { return; }
+    dismissed = true;
+    live.textContent = "Đã bỏ gợi ý.";
+    paint();
+  }
+
+  field.addEventListener("keydown", function (event) {
+    if (event.key === "Tab" && !event.shiftKey && ghostVisible() && acceptEnabled) { event.preventDefault(); accept(); }
+    else if (event.key === "Escape") { dismiss(); }
+    else if (event.key === "Enter" && !multiline) { event.preventDefault(); field.blur(); }
+  });
+  field.addEventListener("input", function () { paint(); });
+  field.addEventListener("blur", function () { commit("typed"); });
+  window.addEventListener("message", function (event) {
+    var data = event.data || {};
+    if (data.type !== "streamlit:render") { return; }
+    var args = data.args || {};
+    var theme = data.theme || {};
+    document.documentElement.dataset.dark = theme.base === "dark" ? "1" : "0";
+    if (theme.primaryColor) { document.documentElement.style.setProperty("--focus", theme.primaryColor); }
+    $("lbl").textContent = args.label || "";
+    $("lbl").htmlFor = "field";
+    field.setAttribute("aria-label", args.label || "");
+    multiline = !!args.multiline;
+    acceptEnabled = args.accept_enabled !== false;
+    box.classList.toggle("single", !multiline);
+    suggestion = args.suggestion || "";
+    $("root").dataset.kind = args.kind || "extracted";
+    if (lastArgKey !== args.ref) {
+      lastArgKey = args.ref; lastArgValue = null; dismissed = false; sentAnnounce = false;
+    }
+    var incoming = args.value || "";
+    // The server's copy only replaces what is on screen when it changed (e.g. "Bỏ chỉnh sửa"), never while the BU is typing.
+    if (incoming !== lastArgValue && !(document.activeElement === field && field.value !== incoming)) {
+      field.value = incoming; lastValue = incoming; dismissed = false;
+    }
+    lastArgValue = incoming;
+    if (args.placeholder && !suggestion) { field.placeholder = args.placeholder; } else { field.removeAttribute("placeholder"); }
+    paint();
+    if (suggestion && !sentAnnounce) {
+      sentAnnounce = true;
+      live.textContent = acceptEnabled ? "Có gợi ý. Nhấn Tab để nhận hoặc Esc để bỏ." : "Thông tin này chỉ là trạng thái, không phải giá trị nhập.";
+    }
+  });
+  var sentAnnounce = false;
+  send("streamlit:componentReady", { apiVersion: 1 });
+  frameHeight();
+})();
+</script>
+</body>
+</html>
